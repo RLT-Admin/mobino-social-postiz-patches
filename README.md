@@ -41,9 +41,9 @@ Kommentare in den Dateien verweisen teils auf unser internes Betriebs-Repository
 | `wordpress.provider.js` | `libraries/nestjs-libraries/src/integrations/social/` | Ohne eigens gesetztes Hauptbild wird das erste Bild des Beitrags hochgeladen und als `featured_media` gesetzt. |
 | `copilot.controller.js` | `apps/backend/src/api/routes/` (nur backend) | Ohne `OPENAI_API_KEY` antwortet der Copilot-Endpunkt mit HTTP 501, statt die Anfrage offen zu lassen (blockierte sonst andere Anfragen). |
 | `email.service.js` | `libraries/nestjs-libraries/src/services/` | Fuß jeder Mail auf Deutsch, mit Pflichtangaben des Anbieters und einem Link zu diesem Repository. |
-| `niedersachsen-app.provider.js` (neu) | `libraries/nestjs-libraries/src/integrations/social/` | Kanal „Niedersachsen.App“: erbt vom WordPress-Kanal, feste Adresse (`MOBINO_PORTAL_URL`, sonst `https://niedersachsen.app`), fragt nur Kennung und Geheimnis aus dem mobino-Konto ab, deutsche Fehlermeldungen, eigene interne ID. Das Portal bietet dafür eine WordPress-kompatible Schnittstelle unter `/wp-json/wp/v2/`. |
+| `niedersachsen-app.provider.js` (neu) | `libraries/nestjs-libraries/src/integrations/social/` | Kanal „Niedersachsen.App“: erbt vom WordPress-Kanal, feste Adresse (`MOBINO_PORTAL_URL`, sonst `https://niedersachsen.app`), fragt nur Kennung und Geheimnis aus dem mobino-Konto ab, deutsche Fehlermeldungen, eigene interne ID. Interne Kennung `niedersachsenapp` ohne Bindestrich, weil Postiz die Warteschlange aus dem Teil vor dem ersten Bindestrich bildet. Das Portal bietet dafür eine WordPress-kompatible Schnittstelle unter `/wp-json/wp/v2/`. |
 | `integration.manager.js` | `libraries/nestjs-libraries/src/integrations/` | Kanal „Niedersachsen.App“ hinter WordPress in die Kanalliste eingetragen. |
-| `all.providers.settings.js` | `libraries/nestjs-libraries/src/dtos/posts/providers-settings/` | Für `niedersachsen-app` gelten dieselben Prüfregeln der Beitragseinstellungen wie für WordPress (`WordpressDto`). |
+| `all.providers.settings.js` | `libraries/nestjs-libraries/src/dtos/posts/providers-settings/` | Für `niedersachsenapp` gelten dieselben Prüfregeln der Beitragseinstellungen wie für WordPress (`WordpressDto`). |
 
 Zusätzlich drei Dateien des Frontends unter [`patches/frontend/`](patches/frontend), Pfad im Container
 `/app/apps/frontend/.next/static/chunks/`: `0rgx91hk6zujx.js`, `2tq8vwchuuo1p.js`, `3a5ff-g4pvq07.js`, `1dycqo0p8n4t2.js`. Sie sind minifiziert,
@@ -67,8 +67,8 @@ Datenschutzerklärung.
 
 In `2_zx5qlswal_c.js` bekommt der Kanal „Niedersachsen.App“ im Beitragseditor dieselbe Eingabemaske wie WordPress
 (Überschrift, Hauptbild, Art): hinter `{identifier:"wordpress",component:t9},` steht zusätzlich
-`{identifier:"niedersachsen-app",component:t9},`. Das Symbol der Kachel liegt als
-[`patches/icons/niedersachsen-app.png`](patches/icons) unter `/app/apps/frontend/public/icons/platforms/` (das Einhorn-Logo von
+`{identifier:"niedersachsenapp",component:t9},`. Das Symbol der Kachel liegt als
+[`patches/icons/niedersachsenapp.png`](patches/icons) unter `/app/apps/frontend/public/icons/platforms/` (das Einhorn-Logo von
 mobino, nicht aus Postiz).
 
 Außerhalb von Postiz, im vorgeschalteten nginx: eine Content-Security-Policy, die Skripte nur von der eigenen Adresse
@@ -112,7 +112,7 @@ services:
       - ./patches/all.providers.settings.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/dtos/posts/providers-settings/all.providers.settings.js:ro
       - ./patches/all.providers.settings.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/dtos/posts/providers-settings/all.providers.settings.js:ro
       - ./patches/frontend/2_zx5qlswal_c.js:/app/apps/frontend/.next/static/chunks/2_zx5qlswal_c.js:ro
-      - ./patches/icons/niedersachsen-app.png:/app/apps/frontend/public/icons/platforms/niedersachsen-app.png:ro
+      - ./patches/icons/niedersachsenapp.png:/app/apps/frontend/public/icons/platforms/niedersachsenapp.png:ro
 ```
 
 Die Dateien passen nur zum oben genannten Image. Bei einer anderen Postiz-Version die Originale neu aus dem Image holen

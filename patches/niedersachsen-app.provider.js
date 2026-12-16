@@ -7,7 +7,7 @@
 // mobino-Konto (Kennung und Geheimnis unter Konto → Kanäle). Beitragseinstellungen (Überschrift, Hauptbild, Art) wie
 // WordPress: gleiche Prüfregeln (all.providers.settings.js) und gleiche Eingabemaske im Editor (Frontend-Chunk).
 //
-// Gemountet neben wordpress.provider.js (backend und orchestrator), eingetragen in integration.manager.js.
+// Interne Kennung `niedersachsenapp` (ohne Bindestrich, siehe Konstruktor). Gemountet neben wordpress.provider.js (backend und orchestrator), eingetragen in integration.manager.js.
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.NiedersachsenAppProvider = void 0;
 const wordpress_provider_1 = require("./wordpress.provider");
@@ -17,7 +17,10 @@ const PORTAL = process.env.MOBINO_PORTAL_URL || "https://niedersachsen.app";
 class NiedersachsenAppProvider extends wordpress_provider_1.WordpressProvider {
     constructor() {
         super(...arguments);
-        this.identifier = 'niedersachsen-app';
+        // Kennung OHNE Bindestrich (Fix 16.12.2026): Postiz leitet die Temporal-Warteschlange aus dem Teil vor dem ersten
+        // Bindestrich ab und startet für Kennungen mit Bindestrich keinen eigenen Arbeiter (Varianten wie linkedin-page
+        // laufen über „linkedin“). „niedersachsen-app“ landete so in einer Warteschlange „niedersachsen“ ohne Arbeiter.
+        this.identifier = 'niedersachsenapp';
         this.name = 'Niedersachsen.App';
     }
     async customFields() {

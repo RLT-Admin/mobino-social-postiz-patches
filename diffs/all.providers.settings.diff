@@ -4,7 +4,7 @@
          { value: medium_settings_dto_1.MediumSettingsDto, name: 'medium' },
          { value: dev_to_settings_dto_1.DevToSettingsDto, name: 'devto' },
          { value: wordpress_dto_1.WordpressDto, name: 'wordpress' },
-+        { value: wordpress_dto_1.WordpressDto, name: 'niedersachsen-app' }, // mobino 16.12.2026
++        { value: wordpress_dto_1.WordpressDto, name: 'niedersachsenapp' }, // mobino 16.12.2026
          { value: hashnode_settings_dto_1.HashnodeSettingsDto, name: 'hashnode' },
          { value: listmonk_dto_1.ListmonkDto, name: 'listmonk' },
          { value: gmb_settings_dto_1.GmbSettingsDto, name: 'gmb' },
