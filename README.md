@@ -41,16 +41,20 @@ Kommentare in den Dateien verweisen teils auf unser internes Betriebs-Repository
 | `email.service.js` | `libraries/nestjs-libraries/src/services/` | Fuß jeder Mail auf Deutsch, mit Pflichtangaben des Anbieters und einem Link zu diesem Repository. |
 
 Zusätzlich drei Dateien des Frontends unter [`patches/frontend/`](patches/frontend), Pfad im Container
-`/app/apps/frontend/.next/static/chunks/`: `0rgx91hk6zujx.js`, `2tq8vwchuuo1p.js`, `3a5ff-g4pvq07.js`. Sie sind minifiziert,
-deshalb hier die beiden Ersetzungen im Klartext (je Datei genau einmal):
+`/app/apps/frontend/.next/static/chunks/`: `0rgx91hk6zujx.js`, `2tq8vwchuuo1p.js`, `3a5ff-g4pvq07.js`, `1dycqo0p8n4t2.js`. Sie sind minifiziert,
+deshalb hier die Ersetzungen im Klartext. In den ersten drei je genau einmal:
 
 - `localStorage.getItem("landingUrl")||(localStorage.setItem("landingUrl",window.location.href),localStorage.setItem("referrer",document.referrer))`
   → `void 0`: Die Einstiegsseite und die Herkunftsseite werden nicht mehr im Browser gespeichert.
 - `{let t=e.get("utm_source")||e.get("utm")||e.get("ref");t&&!…&&…(t)}` → `{}`: Kampagnen-Parameter aus der Adresse werden
   nicht mehr im Browser gespeichert.
 
+In `1dycqo0p8n4t2.js` wird der Grafik-Editor (Polotno) ausgeblendet, der ohne eigenen Schlüssel `api.polotno.com` und
+Google Fonts aufruft: Der Knopf „Design Media“ im Beitragseditor bekommt `className:"hidden"`, der Knopf „Editor“ im
+Medien-Feld wird durch `null` ersetzt, und beide Handler beginnen mit `!1&&`, öffnen also nichts mehr.
+
 Außerhalb von Postiz, im vorgeschalteten nginx: eine Content-Security-Policy, die Skripte nur von der eigenen Adresse
-(und `cdnjs.cloudflare.com` für den Export im Grafik-Editor) zulässt. So lädt der Browser Stripe.js nicht, das Postiz
+zulässt (`script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:`). So lädt der Browser Stripe.js nicht, das Postiz
 sonst auf jeder Seite einbindet. Außerdem beantwortet nginx die Tracking-Endpunkte `/api/public/t` und `/api/user/t`
 mit 204, ohne sie an Postiz weiterzugeben.
 
@@ -77,6 +81,7 @@ services:
       - ./patches/frontend/0rgx91hk6zujx.js:/app/apps/frontend/.next/static/chunks/0rgx91hk6zujx.js:ro
       - ./patches/frontend/2tq8vwchuuo1p.js:/app/apps/frontend/.next/static/chunks/2tq8vwchuuo1p.js:ro
       - ./patches/frontend/3a5ff-g4pvq07.js:/app/apps/frontend/.next/static/chunks/3a5ff-g4pvq07.js:ro
+      - ./patches/frontend/1dycqo0p8n4t2.js:/app/apps/frontend/.next/static/chunks/1dycqo0p8n4t2.js:ro
 ```
 
 Die Dateien passen nur zum oben genannten Image. Bei einer anderen Postiz-Version die Originale neu aus dem Image holen
@@ -98,5 +103,6 @@ as required by section 13 of the AGPL: the complete modified files in `patches/`
 original image files in `diffs/`. The files are mounted read-only over the official image. We do not modify Postiz
 in any other way. Changes: reduced LinkedIn profile scopes, a separate LinkedIn page app, a configurable R2 endpoint
 for EU buckets, a featured image fallback for WordPress, an HTTP 501 answer from the copilot endpoint when no OpenAI key
-is set, a German mail footer with the provider's legal details, and three frontend chunks that no longer store
-landing page, referrer and UTM parameters in local storage (see the replacements above). Contact: redaktion@mobino.app.
+is set, a German mail footer with the provider's legal details, three frontend chunks that no longer store
+landing page, referrer and UTM parameters in local storage, and one that hides the Polotno design editor (see the
+replacements above). Contact: redaktion@mobino.app.
