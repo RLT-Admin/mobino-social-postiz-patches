@@ -1,0 +1,19 @@
+--- a/dist/libraries/nestjs-libraries/src/integrations/integration.manager.js
++++ b/dist/libraries/nestjs-libraries/src/integrations/integration.manager.js
+@@ -30,6 +30,8 @@
+ const nostr_provider_1 = require("./social/nostr.provider");
+ const vk_provider_1 = require("./social/vk.provider");
+ const wordpress_provider_1 = require("./social/wordpress.provider");
++// mobino (16.12.2026): Kanal Niedersachsen.App (WordPress-Schnittstelle des Portals, feste Adresse)
++const niedersachsen_app_provider_1 = require("./social/niedersachsen-app.provider");
+ const listmonk_provider_1 = require("./social/listmonk.provider");
+ const gmb_provider_1 = require("./social/gmb.provider");
+ const kick_provider_1 = require("./social/kick.provider");
+@@ -69,6 +71,7 @@
+     new dev_to_provider_1.DevToProvider(),
+     new hashnode_provider_1.HashnodeProvider(),
+     new wordpress_provider_1.WordpressProvider(),
++    new niedersachsen_app_provider_1.NiedersachsenAppProvider(),
+     new listmonk_provider_1.ListmonkProvider(),
+     new moltbook_provider_1.MoltbookProvider(),
+     new whop_provider_1.WhopProvider(),

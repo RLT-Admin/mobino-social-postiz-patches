@@ -41,6 +41,9 @@ Kommentare in den Dateien verweisen teils auf unser internes Betriebs-Repository
 | `wordpress.provider.js` | `libraries/nestjs-libraries/src/integrations/social/` | Ohne eigens gesetztes Hauptbild wird das erste Bild des Beitrags hochgeladen und als `featured_media` gesetzt. |
 | `copilot.controller.js` | `apps/backend/src/api/routes/` (nur backend) | Ohne `OPENAI_API_KEY` antwortet der Copilot-Endpunkt mit HTTP 501, statt die Anfrage offen zu lassen (blockierte sonst andere Anfragen). |
 | `email.service.js` | `libraries/nestjs-libraries/src/services/` | Fuß jeder Mail auf Deutsch, mit Pflichtangaben des Anbieters und einem Link zu diesem Repository. |
+| `niedersachsen-app.provider.js` (neu) | `libraries/nestjs-libraries/src/integrations/social/` | Kanal „Niedersachsen.App“: erbt vom WordPress-Kanal, feste Adresse (`MOBINO_PORTAL_URL`, sonst `https://niedersachsen.app`), fragt nur Kennung und Geheimnis aus dem mobino-Konto ab, deutsche Fehlermeldungen, eigene interne ID. Das Portal bietet dafür eine WordPress-kompatible Schnittstelle unter `/wp-json/wp/v2/`. |
+| `integration.manager.js` | `libraries/nestjs-libraries/src/integrations/` | Kanal „Niedersachsen.App“ hinter WordPress in die Kanalliste eingetragen. |
+| `all.providers.settings.js` | `libraries/nestjs-libraries/src/dtos/posts/providers-settings/` | Für `niedersachsen-app` gelten dieselben Prüfregeln der Beitragseinstellungen wie für WordPress (`WordpressDto`). |
 
 Zusätzlich drei Dateien des Frontends unter [`patches/frontend/`](patches/frontend), Pfad im Container
 `/app/apps/frontend/.next/static/chunks/`: `0rgx91hk6zujx.js`, `2tq8vwchuuo1p.js`, `3a5ff-g4pvq07.js`, `1dycqo0p8n4t2.js`. Sie sind minifiziert,
@@ -61,6 +64,12 @@ In `3uitrmntf4ixq.js` und der vorgerenderten Server-Fassung `ssr/[root-of-the-se
 `/app/apps/frontend/.next/server/chunks/ssr/`) zeigen die Links unter der Registrierung nicht mehr auf
 `https://postiz.com/terms` und `https://postiz.com/privacy`, sondern auf unsere Nutzungsbedingungen und unsere
 Datenschutzerklärung.
+
+In `2_zx5qlswal_c.js` bekommt der Kanal „Niedersachsen.App“ im Beitragseditor dieselbe Eingabemaske wie WordPress
+(Überschrift, Hauptbild, Art): hinter `{identifier:"wordpress",component:t9},` steht zusätzlich
+`{identifier:"niedersachsen-app",component:t9},`. Das Symbol der Kachel liegt als
+[`patches/icons/niedersachsen-app.png`](patches/icons) unter `/app/apps/frontend/public/icons/platforms/` (das Einhorn-Logo von
+mobino, nicht aus Postiz).
 
 Außerhalb von Postiz, im vorgeschalteten nginx: eine Content-Security-Policy, die Skripte nur von der eigenen Adresse
 zulässt (`script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:`). So lädt der Browser Stripe.js nicht, das Postiz
@@ -96,6 +105,14 @@ services:
       - ./patches/frontend/1dycqo0p8n4t2.js:/app/apps/frontend/.next/static/chunks/1dycqo0p8n4t2.js:ro
       - ./patches/frontend/3uitrmntf4ixq.js:/app/apps/frontend/.next/static/chunks/3uitrmntf4ixq.js:ro
       - "./patches/frontend/ssr/[root-of-the-server]__0xbux57._.js:/app/apps/frontend/.next/server/chunks/ssr/[root-of-the-server]__0xbux57._.js:ro"
+      - ./patches/niedersachsen-app.provider.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/integrations/social/niedersachsen-app.provider.js:ro
+      - ./patches/niedersachsen-app.provider.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/integrations/social/niedersachsen-app.provider.js:ro
+      - ./patches/integration.manager.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/integrations/integration.manager.js:ro
+      - ./patches/integration.manager.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/integrations/integration.manager.js:ro
+      - ./patches/all.providers.settings.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/dtos/posts/providers-settings/all.providers.settings.js:ro
+      - ./patches/all.providers.settings.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/dtos/posts/providers-settings/all.providers.settings.js:ro
+      - ./patches/frontend/2_zx5qlswal_c.js:/app/apps/frontend/.next/static/chunks/2_zx5qlswal_c.js:ro
+      - ./patches/icons/niedersachsen-app.png:/app/apps/frontend/public/icons/platforms/niedersachsen-app.png:ro
 ```
 
 Die Dateien passen nur zum oben genannten Image. Bei einer anderen Postiz-Version die Originale neu aus dem Image holen
@@ -118,5 +135,7 @@ original image files in `diffs/`. The files are mounted read-only over the offic
 in any other way. Changes: reduced LinkedIn profile scopes, a separate LinkedIn page app, a configurable R2 endpoint
 for EU buckets, a featured image fallback for WordPress, an HTTP 501 answer from the copilot endpoint when no OpenAI key
 is set, a German mail footer with the provider's legal details, three frontend chunks that no longer store
-landing page, referrer and UTM parameters in local storage, one that hides the Polotno design editor, and the sign-up page
+landing page, referrer and UTM parameters in local storage, one that hides the Polotno design editor and limits uploads
+to 100 MB, mails for published posts sent immediately instead of an hourly digest, an additional channel
+"Niedersachsen.App" (a WordPress-compatible API of our portal with a fixed address and our own logo), and the sign-up page
 with links to our own terms and privacy policy instead of postiz.com (see the replacements above). Contact: redaktion@mobino.app.
