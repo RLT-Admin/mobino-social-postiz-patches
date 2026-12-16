@@ -1,0 +1,13 @@
+--- a/dist/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.js
++++ b/dist/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.js
+@@ -30,7 +30,9 @@
+         if (!sendEmail) {
+             return;
+         }
+-        if (digest) {
++        // mobino (16.12.2026, Bernd: „die Zeit patchen“): Erfolgsmeldungen sofort mailen statt gesammelt eine Stunde
++        // später (digestEmailWorkflow). Nur „veröffentlicht“ nutzt digest; Fehler gehen ohnehin sofort raus.
++        if (digest && false) {
+             try {
+                 await this._temporalService.client
+                     .getRawClient()

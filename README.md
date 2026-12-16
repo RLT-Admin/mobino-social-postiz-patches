@@ -37,6 +37,7 @@ Kommentare in den Dateien verweisen teils auf unser internes Betriebs-Repository
 | `linkedin.page.provider.js` | `libraries/nestjs-libraries/src/integrations/social/` | LinkedIn-Seiten über eine zweite App: Zugangsdaten aus `LINKEDIN_PAGE_CLIENT_ID`/`LINKEDIN_PAGE_CLIENT_SECRET` (Rückfall auf `LINKEDIN_CLIENT_*`), Scopes ohne OpenID Connect, Profil über `/v2/me` statt `/v2/userinfo`. |
 | `cloudflare.storage.js` | `libraries/nestjs-libraries/src/upload/` | S3-Endpoint aus `CLOUDFLARE_ENDPOINT`. So funktionieren R2-Buckets in der EU-Jurisdiktion (`<Konto>.eu.r2.cloudflarestorage.com`). |
 | `r2.uploader.js` | `libraries/nestjs-libraries/src/upload/` | Derselbe EU-Endpunkt für den Mehrteil-Upload der Mediathek, der einen eigenen S3-Client baut. |
+| `notification.service.js` | `libraries/nestjs-libraries/src/database/prisma/notifications/` | Mail „Beitrag veröffentlicht“ sofort statt eine Stunde später gesammelt (`if (digest && false)`). |
 | `wordpress.provider.js` | `libraries/nestjs-libraries/src/integrations/social/` | Ohne eigens gesetztes Hauptbild wird das erste Bild des Beitrags hochgeladen und als `featured_media` gesetzt. |
 | `copilot.controller.js` | `apps/backend/src/api/routes/` (nur backend) | Ohne `OPENAI_API_KEY` antwortet der Copilot-Endpunkt mit HTTP 501, statt die Anfrage offen zu lassen (blockierte sonst andere Anfragen). |
 | `email.service.js` | `libraries/nestjs-libraries/src/services/` | Fuß jeder Mail auf Deutsch, mit Pflichtangaben des Anbieters und einem Link zu diesem Repository. |
@@ -82,6 +83,8 @@ services:
       - ./patches/cloudflare.storage.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/upload/cloudflare.storage.js:ro
       - ./patches/cloudflare.storage.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/upload/cloudflare.storage.js:ro
       - ./patches/r2.uploader.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/upload/r2.uploader.js:ro
+      - ./patches/notification.service.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.js:ro
+      - ./patches/notification.service.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.js:ro
       - ./patches/wordpress.provider.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/integrations/social/wordpress.provider.js:ro
       - ./patches/wordpress.provider.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/integrations/social/wordpress.provider.js:ro
       - ./patches/copilot.controller.js:/app/apps/backend/dist/apps/backend/src/api/routes/copilot.controller.js:ro
