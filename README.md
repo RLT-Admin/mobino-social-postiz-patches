@@ -53,6 +53,11 @@ In `1dycqo0p8n4t2.js` wird der Grafik-Editor (Polotno) ausgeblendet, der ohne ei
 Google Fonts aufruft: Der Knopf „Design Media“ im Beitragseditor bekommt `className:"hidden"`, der Knopf „Editor“ im
 Medien-Feld wird durch `null` ersetzt, und beide Handler beginnen mit `!1&&`, öffnen also nichts mehr.
 
+In `3uitrmntf4ixq.js` und der vorgerenderten Server-Fassung `ssr/[root-of-the-server]__0xbux57._.js` (Pfad im Container
+`/app/apps/frontend/.next/server/chunks/ssr/`) zeigen die Links unter der Registrierung nicht mehr auf
+`https://postiz.com/terms` und `https://postiz.com/privacy`, sondern auf unsere Nutzungsbedingungen und unsere
+Datenschutzerklärung.
+
 Außerhalb von Postiz, im vorgeschalteten nginx: eine Content-Security-Policy, die Skripte nur von der eigenen Adresse
 zulässt (`script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:`). So lädt der Browser Stripe.js nicht, das Postiz
 sonst auf jeder Seite einbindet. Außerdem beantwortet nginx die Tracking-Endpunkte `/api/public/t` und `/api/user/t`
@@ -82,6 +87,8 @@ services:
       - ./patches/frontend/2tq8vwchuuo1p.js:/app/apps/frontend/.next/static/chunks/2tq8vwchuuo1p.js:ro
       - ./patches/frontend/3a5ff-g4pvq07.js:/app/apps/frontend/.next/static/chunks/3a5ff-g4pvq07.js:ro
       - ./patches/frontend/1dycqo0p8n4t2.js:/app/apps/frontend/.next/static/chunks/1dycqo0p8n4t2.js:ro
+      - ./patches/frontend/3uitrmntf4ixq.js:/app/apps/frontend/.next/static/chunks/3uitrmntf4ixq.js:ro
+      - "./patches/frontend/ssr/[root-of-the-server]__0xbux57._.js:/app/apps/frontend/.next/server/chunks/ssr/[root-of-the-server]__0xbux57._.js:ro"
 ```
 
 Die Dateien passen nur zum oben genannten Image. Bei einer anderen Postiz-Version die Originale neu aus dem Image holen
@@ -104,5 +111,5 @@ original image files in `diffs/`. The files are mounted read-only over the offic
 in any other way. Changes: reduced LinkedIn profile scopes, a separate LinkedIn page app, a configurable R2 endpoint
 for EU buckets, a featured image fallback for WordPress, an HTTP 501 answer from the copilot endpoint when no OpenAI key
 is set, a German mail footer with the provider's legal details, three frontend chunks that no longer store
-landing page, referrer and UTM parameters in local storage, and one that hides the Polotno design editor (see the
-replacements above). Contact: redaktion@mobino.app.
+landing page, referrer and UTM parameters in local storage, one that hides the Polotno design editor, and the sign-up page
+with links to our own terms and privacy policy instead of postiz.com (see the replacements above). Contact: redaktion@mobino.app.
