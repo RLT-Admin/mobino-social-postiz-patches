@@ -1,0 +1,26 @@
+--- a/dist/libraries/nestjs-libraries/src/integrations/social/wordpress.provider.js
++++ b/dist/libraries/nestjs-libraries/src/integrations/social/wordpress.provider.js
+@@ -184,14 +184,19 @@
+         const body = JSON.parse(Buffer.from(accessToken, 'base64').toString());
+         const auth = Buffer.from(`${body.username}:${body.password}`).toString('base64');
+         let mediaId = '';
+-        if (postDetails?.[0]?.settings?.main_image?.path) {
+-            console.log('Uploading image to WordPress', postDetails[0].settings.main_image.path);
+-            const blob = await this.fetch(postDetails[0].settings.main_image.path).then((r) => r.blob());
++        // PATCH composer.postiz (27.10.2026): Ohne eigens gesetztes "Hauptbild" nimmt Postiz bei WordPress gar kein
++        // Bild mit - die Beitragsbilder gingen nur an Facebook/Instagram. Rueckfall: das erste Bild des Beitrags.
++        const hauptbild = postDetails?.[0]?.settings?.main_image?.path
++            ? postDetails[0].settings.main_image
++            : (postDetails?.[0]?.media || []).find((m) => m?.path && m.type !== 'video' && /\.(jpe?g|png|webp)(\?|$)/i.test(m.path));
++        if (hauptbild?.path) {
++            console.log('Uploading image to WordPress', hauptbild.path);
++            const blob = await this.fetch(hauptbild.path).then((r) => r.blob());
+             const mediaResponse = await (await this.fetch(`${body.domain}/wp-json/wp/v2/media`, {
+                 method: 'POST',
+                 headers: {
+                     Authorization: `Basic ${auth}`,
+-                    'Content-Disposition': `attachment; filename="${postDetails[0].settings.main_image.path
++                    'Content-Disposition': `attachment; filename="${hauptbild.path
+                         .split('/')
+                         .pop()}"`,
+                     'Content-Type': blob.type,

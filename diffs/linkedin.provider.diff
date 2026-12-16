@@ -1,0 +1,19 @@
+--- a/dist/libraries/nestjs-libraries/src/integrations/social/linkedin.provider.js
++++ b/dist/libraries/nestjs-libraries/src/integrations/social/linkedin.provider.js
+@@ -1,3 +1,5 @@
++// PATCH 26.10.2026 (composer.postiz): persoenliches LinkedIn-Profil nur mit openid/profile/w_member_social anfordern,
++// ohne Seiten-Berechtigungen (Community Management API gibt es in der App nicht). Siehe wartung/patches/README.md
+ "use strict";
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.LinkedinProvider = void 0;
+@@ -25,10 +27,6 @@
+             'openid',
+             'profile',
+             'w_member_social',
+-            'r_basicprofile',
+-            'rw_organization_admin',
+-            'w_organization_social',
+-            'r_organization_social',
+         ];
+         this.maxConcurrentJob = 2;
+         this.refreshWait = true;

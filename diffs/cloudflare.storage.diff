@@ -1,0 +1,11 @@
+--- a/dist/libraries/nestjs-libraries/src/upload/cloudflare.storage.js
++++ b/dist/libraries/nestjs-libraries/src/upload/cloudflare.storage.js
+@@ -30,7 +30,7 @@
+         this._bucketName = _bucketName;
+         this._uploadUrl = _uploadUrl;
+         this._client = new client_s3_1.S3Client({
+-            endpoint: `https://${accountID}.r2.cloudflarestorage.com`,
++            endpoint: process.env.CLOUDFLARE_ENDPOINT || `https://${accountID}.r2.cloudflarestorage.com`,
+             region,
+             credentials: {
+                 accessKeyId: accessKey,

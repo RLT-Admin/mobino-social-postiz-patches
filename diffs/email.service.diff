@@ -1,0 +1,35 @@
+--- a/dist/libraries/nestjs-libraries/src/services/email.service.js
++++ b/dist/libraries/nestjs-libraries/src/services/email.service.js
+@@ -90,16 +90,22 @@
+                 border-top: 1px solid #e5e7eb;
+                 padding-top: 1.5rem;
+             ">
+-                <div>
+-                    <h2 style="
+-                        font-size: 1.25rem;
+-                        font-weight: 600;
+-                        color: #1f2937;
+-                        margin: 0;
+-                    ">${process.env.EMAIL_FROM_NAME}</h2>
+-                    <div style="font-size: 12px">
+-                      You can change your notification preferences in your <a href="${process.env.FRONTEND_URL}/settings">account settings.</a>
+-                     </div>
++                <div style="font-size: 12px; line-height: 17px; color: #525252;">
++                    <!-- Patch composer.postiz (16.12.2026): Pflichtfuss statt englischem Postiz-Fuss, Angaben woertlich wie
++                         composer.napp/directus/templates/base.liquid (aus dem gepflegten Impressum, Paragraf 35a GmbHG). -->
++                    <h2 style="font-size: 1.25rem; font-weight: 600; color: #1f2937; margin: 0 0 0.5rem 0;">${process.env.EMAIL_FROM_NAME}</h2>
++                    <div style="margin-bottom: 0.75rem;">
++                      Benachrichtigungen stellst du in den <a href="${process.env.FRONTEND_URL}/settings" style="color: #525252; text-decoration: underline;">Einstellungen</a> ein.
++                    </div>
++                    <strong>Region Leinetal Marketplace UG (haftungsbeschränkt)</strong><br />
++                    Königsberger Straße 19, 31008 Elze (Leine), Deutschland<br />
++                    Geschäftsführer: Bernd Krystofiak<br />
++                    Registergericht Hildesheim, HRB 209893<br />
++                    Umsatzsteuerbefreit (Kleinunternehmerregelung)<br />
++                    E-Mail: <a href="mailto:redaktion@mobino.app" style="color: #525252; text-decoration: underline;">redaktion@mobino.app</a>
++                    · <a href="https://mobino.app/impressum" style="color: #525252; text-decoration: underline;">Impressum</a>
++                    · <a href="https://mobino.app/datenschutz" style="color: #525252; text-decoration: underline;">Datenschutz</a>
++                    · <a href="https://github.com/RLT-Admin/mobino-social-postiz-patches" style="color: #525252; text-decoration: underline;">Quellcode (AGPL)</a>
+                 </div>
+             </div>
+         </div>

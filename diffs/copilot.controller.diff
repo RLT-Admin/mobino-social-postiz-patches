@@ -1,0 +1,18 @@
+--- a/dist/apps/backend/src/api/routes/copilot.controller.js
++++ b/dist/apps/backend/src/api/routes/copilot.controller.js
+@@ -28,6 +28,7 @@
+         if (process.env.OPENAI_API_KEY === undefined ||
+             process.env.OPENAI_API_KEY === '') {
+             common_1.Logger.warn('OpenAI API key not set, chat functionality will not work');
++            res.status(501).json({ error: 'AI features are not configured on this instance' });
+             return;
+         }
+         const copilotRuntimeHandler = (0, runtime_1.copilotRuntimeNodeHttpEndpoint)({
+@@ -44,6 +45,7 @@
+         if (process.env.OPENAI_API_KEY === undefined ||
+             process.env.OPENAI_API_KEY === '') {
+             common_1.Logger.warn('OpenAI API key not set, chat functionality will not work');
++            res.status(501).json({ error: 'AI features are not configured on this instance' });
+             return;
+         }
+         const mastra = await this._mastraService.mastra();

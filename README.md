@@ -1,0 +1,83 @@
+# mobino Social: Änderungen an Postiz
+
+**mobino Social** (https://social.mobino.app) ist ein Angebot der Region Leinetal Marketplace UG (haftungsbeschränkt).
+Es läuft auf [Postiz](https://github.com/gitroomhq/postiz-app), einer freien Software unter der
+**GNU Affero General Public License v3.0** (AGPL-3.0). Dieses Repository enthält alle Änderungen, die wir am
+Programmcode von Postiz vorgenommen haben. Damit erfüllen wir Abschnitt 13 der AGPL: Wer mobino Social nutzt, kann den
+Quellcode der laufenden Fassung einsehen und weiterverwenden.
+
+*English summary below.*
+
+## Grundlage
+
+| | |
+|---|---|
+| Programm | Postiz, https://github.com/gitroomhq/postiz-app |
+| Version | **v1.47.0** (`/app/version.txt` im Image) |
+| Image | `ghcr.io/gitroomhq/postiz-app@sha256:01b24a4fc1055f6833122c99614805bea702fdc0ee30c9b5d09330b521fa1efa` |
+| Lizenz | AGPL-3.0, siehe [`LICENSE`](LICENSE) (unverändert aus dem Postiz-Repository) |
+
+Der unveränderte Quellcode dieser Version steht im Postiz-Repository. Wir bauen Postiz nicht selbst, sondern nutzen das
+offizielle Image und ersetzen darin einzelne, bereits übersetzte JavaScript-Dateien (`dist/…`). Weitere Änderungen am
+Programm gibt es nicht. Anmeldung, Startseite und Weiterleitungen vor Postiz sind eigene, getrennte Bestandteile und keine
+Änderung von Postiz.
+
+## Inhalt
+
+- [`patches/`](patches): die geänderten Dateien vollständig, genau so, wie sie in mobino Social laufen.
+- [`diffs/`](diffs): dieselben Änderungen als Unified Diff gegen die Originaldateien aus dem Image oben.
+
+Kommentare in den Dateien verweisen teils auf unser internes Betriebs-Repository (`composer.postiz`,
+`wartung/patches/README.md`). Die Erklärungen dazu stehen unten.
+
+| Datei | Pfad im Container (unter `/app/apps/backend/dist/`, meist auch `/app/apps/orchestrator/dist/`) | Änderung |
+|---|---|---|
+| `linkedin.provider.js` | `libraries/nestjs-libraries/src/integrations/social/` | Persönliches LinkedIn-Profil fordert nur `openid`, `profile`, `w_member_social` an, ohne Seiten-Berechtigungen. Die Community Management API muss bei LinkedIn in einer eigenen App stehen. |
+| `linkedin.page.provider.js` | `libraries/nestjs-libraries/src/integrations/social/` | LinkedIn-Seiten über eine zweite App: Zugangsdaten aus `LINKEDIN_PAGE_CLIENT_ID`/`LINKEDIN_PAGE_CLIENT_SECRET` (Rückfall auf `LINKEDIN_CLIENT_*`), Scopes ohne OpenID Connect, Profil über `/v2/me` statt `/v2/userinfo`. |
+| `cloudflare.storage.js` | `libraries/nestjs-libraries/src/upload/` | S3-Endpoint aus `CLOUDFLARE_ENDPOINT`. So funktionieren R2-Buckets in der EU-Jurisdiktion (`<Konto>.eu.r2.cloudflarestorage.com`). |
+| `wordpress.provider.js` | `libraries/nestjs-libraries/src/integrations/social/` | Ohne eigens gesetztes Hauptbild wird das erste Bild des Beitrags hochgeladen und als `featured_media` gesetzt. |
+| `copilot.controller.js` | `apps/backend/src/api/routes/` (nur backend) | Ohne `OPENAI_API_KEY` antwortet der Copilot-Endpunkt mit HTTP 501, statt die Anfrage offen zu lassen (blockierte sonst andere Anfragen). |
+| `email.service.js` | `libraries/nestjs-libraries/src/services/` | Fuß jeder Mail auf Deutsch, mit Pflichtangaben des Anbieters und einem Link zu diesem Repository. |
+
+## Einbinden
+
+Die Dateien werden schreibgeschützt über das Original-Image gelegt, zum Beispiel mit Docker Compose:
+
+```yaml
+services:
+  postiz:
+    image: ghcr.io/gitroomhq/postiz-app@sha256:01b24a4fc1055f6833122c99614805bea702fdc0ee30c9b5d09330b521fa1efa
+    volumes:
+      - ./patches/linkedin.provider.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/integrations/social/linkedin.provider.js:ro
+      - ./patches/linkedin.provider.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/integrations/social/linkedin.provider.js:ro
+      - ./patches/linkedin.page.provider.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.js:ro
+      - ./patches/linkedin.page.provider.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.js:ro
+      - ./patches/cloudflare.storage.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/upload/cloudflare.storage.js:ro
+      - ./patches/cloudflare.storage.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/upload/cloudflare.storage.js:ro
+      - ./patches/wordpress.provider.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/integrations/social/wordpress.provider.js:ro
+      - ./patches/wordpress.provider.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/integrations/social/wordpress.provider.js:ro
+      - ./patches/copilot.controller.js:/app/apps/backend/dist/apps/backend/src/api/routes/copilot.controller.js:ro
+      - ./patches/email.service.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/services/email.service.js:ro
+      - ./patches/email.service.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/services/email.service.js:ro
+```
+
+Die Dateien passen nur zum oben genannten Image. Bei einer anderen Postiz-Version die Originale neu aus dem Image holen
+und die Änderungen aus `diffs/` von Hand übertragen.
+
+## Stand und Kontakt
+
+Dieses Repository wird bei jeder Änderung der laufenden Fassung mitgezogen. Fragen an
+[redaktion@mobino.app](mailto:redaktion@mobino.app).
+[Impressum](https://mobino.app/impressum) · [Datenschutz](https://mobino.app/datenschutz)
+
+---
+
+## English summary
+
+mobino Social (https://social.mobino.app) runs [Postiz](https://github.com/gitroomhq/postiz-app) **v1.47.0**
+(image digest above), licensed under the AGPL-3.0. This repository publishes every modification we made to Postiz,
+as required by section 13 of the AGPL: the complete modified files in `patches/` and unified diffs against the
+original image files in `diffs/`. The files are mounted read-only over the official image. We do not modify Postiz
+in any other way. Changes: reduced LinkedIn profile scopes, a separate LinkedIn page app, a configurable R2 endpoint
+for EU buckets, a featured image fallback for WordPress, an HTTP 501 answer from the copilot endpoint when no OpenAI key
+is set, and a German mail footer with the provider's legal details. Contact: redaktion@mobino.app.
