@@ -25,7 +25,8 @@ Programm gibt es nicht. Anmeldung, Startseite und Weiterleitungen vor Postiz sin
 ## Inhalt
 
 - [`patches/`](patches): die geänderten Dateien vollständig, genau so, wie sie in mobino Social laufen.
-- [`diffs/`](diffs): dieselben Änderungen als Unified Diff gegen die Originaldateien aus dem Image oben.
+- [`diffs/`](diffs): dieselben Änderungen als Unified Diff gegen die Originaldateien aus dem Image oben (`frontend-*.diff`
+  für die drei Frontend-Dateien).
 
 Kommentare in den Dateien verweisen teils auf unser internes Betriebs-Repository (`composer.postiz`,
 `wartung/patches/README.md`). Die Erklärungen dazu stehen unten.
@@ -38,6 +39,20 @@ Kommentare in den Dateien verweisen teils auf unser internes Betriebs-Repository
 | `wordpress.provider.js` | `libraries/nestjs-libraries/src/integrations/social/` | Ohne eigens gesetztes Hauptbild wird das erste Bild des Beitrags hochgeladen und als `featured_media` gesetzt. |
 | `copilot.controller.js` | `apps/backend/src/api/routes/` (nur backend) | Ohne `OPENAI_API_KEY` antwortet der Copilot-Endpunkt mit HTTP 501, statt die Anfrage offen zu lassen (blockierte sonst andere Anfragen). |
 | `email.service.js` | `libraries/nestjs-libraries/src/services/` | Fuß jeder Mail auf Deutsch, mit Pflichtangaben des Anbieters und einem Link zu diesem Repository. |
+
+Zusätzlich drei Dateien des Frontends unter [`patches/frontend/`](patches/frontend), Pfad im Container
+`/app/apps/frontend/.next/static/chunks/`: `0rgx91hk6zujx.js`, `2tq8vwchuuo1p.js`, `3a5ff-g4pvq07.js`. Sie sind minifiziert,
+deshalb hier die beiden Ersetzungen im Klartext (je Datei genau einmal):
+
+- `localStorage.getItem("landingUrl")||(localStorage.setItem("landingUrl",window.location.href),localStorage.setItem("referrer",document.referrer))`
+  → `void 0`: Die Einstiegsseite und die Herkunftsseite werden nicht mehr im Browser gespeichert.
+- `{let t=e.get("utm_source")||e.get("utm")||e.get("ref");t&&!…&&…(t)}` → `{}`: Kampagnen-Parameter aus der Adresse werden
+  nicht mehr im Browser gespeichert.
+
+Außerhalb von Postiz, im vorgeschalteten nginx: eine Content-Security-Policy, die Skripte nur von der eigenen Adresse
+(und `cdnjs.cloudflare.com` für den Export im Grafik-Editor) zulässt. So lädt der Browser Stripe.js nicht, das Postiz
+sonst auf jeder Seite einbindet. Außerdem beantwortet nginx die Tracking-Endpunkte `/api/public/t` und `/api/user/t`
+mit 204, ohne sie an Postiz weiterzugeben.
 
 ## Einbinden
 
@@ -59,6 +74,9 @@ services:
       - ./patches/copilot.controller.js:/app/apps/backend/dist/apps/backend/src/api/routes/copilot.controller.js:ro
       - ./patches/email.service.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/services/email.service.js:ro
       - ./patches/email.service.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/services/email.service.js:ro
+      - ./patches/frontend/0rgx91hk6zujx.js:/app/apps/frontend/.next/static/chunks/0rgx91hk6zujx.js:ro
+      - ./patches/frontend/2tq8vwchuuo1p.js:/app/apps/frontend/.next/static/chunks/2tq8vwchuuo1p.js:ro
+      - ./patches/frontend/3a5ff-g4pvq07.js:/app/apps/frontend/.next/static/chunks/3a5ff-g4pvq07.js:ro
 ```
 
 Die Dateien passen nur zum oben genannten Image. Bei einer anderen Postiz-Version die Originale neu aus dem Image holen
@@ -80,4 +98,5 @@ as required by section 13 of the AGPL: the complete modified files in `patches/`
 original image files in `diffs/`. The files are mounted read-only over the official image. We do not modify Postiz
 in any other way. Changes: reduced LinkedIn profile scopes, a separate LinkedIn page app, a configurable R2 endpoint
 for EU buckets, a featured image fallback for WordPress, an HTTP 501 answer from the copilot endpoint when no OpenAI key
-is set, and a German mail footer with the provider's legal details. Contact: redaktion@mobino.app.
+is set, a German mail footer with the provider's legal details, and three frontend chunks that no longer store
+landing page, referrer and UTM parameters in local storage (see the replacements above). Contact: redaktion@mobino.app.
