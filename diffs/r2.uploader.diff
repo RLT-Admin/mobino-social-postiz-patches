@@ -1,0 +1,12 @@
+--- a/dist/libraries/nestjs-libraries/src/upload/r2.uploader.js
++++ b/dist/libraries/nestjs-libraries/src/upload/r2.uploader.js
+@@ -40,7 +40,8 @@
+ const { CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_ACCESS_KEY, CLOUDFLARE_SECRET_ACCESS_KEY, CLOUDFLARE_BUCKETNAME, CLOUDFLARE_BUCKET_URL, } = process.env;
+ const R2 = new client_s3_1.S3Client({
+     region: 'auto',
+-    endpoint: `https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`,
++    // mobino (16.12.2026): EU-Bucket braucht den EU-Endpunkt, wie in cloudflare.storage.js
++    endpoint: process.env.CLOUDFLARE_ENDPOINT || `https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+     credentials: {
+         accessKeyId: CLOUDFLARE_ACCESS_KEY,
+         secretAccessKey: CLOUDFLARE_SECRET_ACCESS_KEY,

@@ -36,6 +36,7 @@ Kommentare in den Dateien verweisen teils auf unser internes Betriebs-Repository
 | `linkedin.provider.js` | `libraries/nestjs-libraries/src/integrations/social/` | Persönliches LinkedIn-Profil fordert nur `openid`, `profile`, `w_member_social` an, ohne Seiten-Berechtigungen. Die Community Management API muss bei LinkedIn in einer eigenen App stehen. |
 | `linkedin.page.provider.js` | `libraries/nestjs-libraries/src/integrations/social/` | LinkedIn-Seiten über eine zweite App: Zugangsdaten aus `LINKEDIN_PAGE_CLIENT_ID`/`LINKEDIN_PAGE_CLIENT_SECRET` (Rückfall auf `LINKEDIN_CLIENT_*`), Scopes ohne OpenID Connect, Profil über `/v2/me` statt `/v2/userinfo`. |
 | `cloudflare.storage.js` | `libraries/nestjs-libraries/src/upload/` | S3-Endpoint aus `CLOUDFLARE_ENDPOINT`. So funktionieren R2-Buckets in der EU-Jurisdiktion (`<Konto>.eu.r2.cloudflarestorage.com`). |
+| `r2.uploader.js` | `libraries/nestjs-libraries/src/upload/` | Derselbe EU-Endpunkt für den Mehrteil-Upload der Mediathek, der einen eigenen S3-Client baut. |
 | `wordpress.provider.js` | `libraries/nestjs-libraries/src/integrations/social/` | Ohne eigens gesetztes Hauptbild wird das erste Bild des Beitrags hochgeladen und als `featured_media` gesetzt. |
 | `copilot.controller.js` | `apps/backend/src/api/routes/` (nur backend) | Ohne `OPENAI_API_KEY` antwortet der Copilot-Endpunkt mit HTTP 501, statt die Anfrage offen zu lassen (blockierte sonst andere Anfragen). |
 | `email.service.js` | `libraries/nestjs-libraries/src/services/` | Fuß jeder Mail auf Deutsch, mit Pflichtangaben des Anbieters und einem Link zu diesem Repository. |
@@ -51,7 +52,9 @@ deshalb hier die Ersetzungen im Klartext. In den ersten drei je genau einmal:
 
 In `1dycqo0p8n4t2.js` wird der Grafik-Editor (Polotno) ausgeblendet, der ohne eigenen Schlüssel `api.polotno.com` und
 Google Fonts aufruft: Der Knopf „Design Media“ im Beitragseditor bekommt `className:"hidden"`, der Knopf „Editor“ im
-Medien-Feld wird durch `null` ersetzt, und beide Handler beginnen mit `!1&&`, öffnen also nichts mehr.
+Medien-Feld wird durch `null` ersetzt, und beide Handler beginnen mit `!1&&`, öffnen also nichts mehr. Außerdem gilt
+für Uploads `maxFileSize:104857600` statt `1e9` (100 MB je Datei), und der Hinweis „Select or upload pictures (maximum 1 GB
+per upload).“ lautet „Bilder auswählen oder hochladen (höchstens 100 MB je Datei).“
 
 In `3uitrmntf4ixq.js` und der vorgerenderten Server-Fassung `ssr/[root-of-the-server]__0xbux57._.js` (Pfad im Container
 `/app/apps/frontend/.next/server/chunks/ssr/`) zeigen die Links unter der Registrierung nicht mehr auf
@@ -78,6 +81,7 @@ services:
       - ./patches/linkedin.page.provider.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.js:ro
       - ./patches/cloudflare.storage.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/upload/cloudflare.storage.js:ro
       - ./patches/cloudflare.storage.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/upload/cloudflare.storage.js:ro
+      - ./patches/r2.uploader.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/upload/r2.uploader.js:ro
       - ./patches/wordpress.provider.js:/app/apps/backend/dist/libraries/nestjs-libraries/src/integrations/social/wordpress.provider.js:ro
       - ./patches/wordpress.provider.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/integrations/social/wordpress.provider.js:ro
       - ./patches/copilot.controller.js:/app/apps/backend/dist/apps/backend/src/api/routes/copilot.controller.js:ro
