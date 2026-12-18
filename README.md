@@ -65,6 +65,10 @@ In `3uitrmntf4ixq.js` und der vorgerenderten Server-Fassung `ssr/[root-of-the-se
 `https://postiz.com/terms` und `https://postiz.com/privacy`, sondern auf unsere Nutzungsbedingungen und unsere
 Datenschutzerklärung.
 
+In `09wj5u69w0m_o.js` (Statistik-Seite) verschwindet der Ladekreis, sobald Daten da sind: `return n?` → `return n&&!h?`.
+Vorher blieb er stehen, wenn die Ansicht innerhalb von zwei Sekunden zweimal aufgebaut wurde, weil die Bibliothek SWR den
+zweiten Abruf unterdrückt und der Ladezustand nur im Abruf selbst zurückgesetzt wird.
+
 In `2_zx5qlswal_c.js` bekommt der Kanal „Niedersachsen.App“ im Beitragseditor dieselbe Eingabemaske wie WordPress
 (Überschrift, Hauptbild, Art): hinter `{identifier:"wordpress",component:t9},` steht zusätzlich
 `{identifier:"niedersachsenapp",component:t9},`. Das Symbol der Kachel liegt als
@@ -113,6 +117,7 @@ services:
       - ./patches/all.providers.settings.js:/app/apps/orchestrator/dist/libraries/nestjs-libraries/src/dtos/posts/providers-settings/all.providers.settings.js:ro
       - ./patches/frontend/2_zx5qlswal_c.js:/app/apps/frontend/.next/static/chunks/2_zx5qlswal_c.js:ro
       - ./patches/icons/niedersachsenapp.png:/app/apps/frontend/public/icons/platforms/niedersachsenapp.png:ro
+      - ./patches/frontend/09wj5u69w0m_o.js:/app/apps/frontend/.next/static/chunks/09wj5u69w0m_o.js:ro
 ```
 
 Die Dateien passen nur zum oben genannten Image. Bei einer anderen Postiz-Version die Originale neu aus dem Image holen
@@ -138,4 +143,5 @@ is set, a German mail footer with the provider's legal details, three frontend c
 landing page, referrer and UTM parameters in local storage, one that hides the Polotno design editor and limits uploads
 to 100 MB, mails for published posts sent immediately instead of an hourly digest, an additional channel
 "Niedersachsen.App" (a WordPress-compatible API of our portal with a fixed address and our own logo), and the sign-up page
-with links to our own terms and privacy policy instead of postiz.com (see the replacements above). Contact: redaktion@mobino.app.
+with links to our own terms and privacy policy instead of postiz.com, and an analytics view whose loading spinner no
+longer stays when data is already there (see the replacements above). Contact: redaktion@mobino.app.
